@@ -102,6 +102,8 @@ $jsonld = $jsonld === false ? '[]' : $jsonld;
 $assetVer = static function (string $path): string {
     return (string) (int) @filemtime(__DIR__ . '/' . $path);
 };
+$config = bs_config();
+$adsenseId = $config['adsense_id'] ?? '';
 ?>
 <!DOCTYPE html>
 <html lang="<?= e($lang) ?>">
@@ -129,6 +131,10 @@ $assetVer = static function (string $path): string {
 <link rel="dns-prefetch" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
+<?php if ($adsenseId !== ''): ?>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
+<?php endif; ?>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="preload" as="style">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet"></noscript>
@@ -141,6 +147,9 @@ try {
 } catch (e) { document.documentElement.setAttribute('data-textsize', '1'); }
 </script>
 <script type="application/ld+json"><?= $jsonld ?></script>
+<?php if ($adsenseId !== ''): ?>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?= e($adsenseId) ?>" crossorigin="anonymous"></script>
+<?php endif; ?>
 </head>
 <body>
 
@@ -177,6 +186,17 @@ try {
     <span class="clock-meta"><span id="istLabel"><?= e($t('clock.ist')) ?></span><span class="dot">•</span><span id="clockLocal">--:--</span> <span id="localLabel"><?= e($t('clock.local')) ?></span></span>
   </div>
 </header>
+
+<?php if ($adsenseId !== '' && in_array($route['kind'], ['home', 'track', 'festival', 'date'], true)): ?>
+<div class="ad-slot ad-slot-top" aria-label="Advertisement">
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="<?= e($adsenseId) ?>"
+       data-ad-slot="1234567890"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+</div>
+<?php endif; ?>
 
 <?php if (!$route['ok']): ?>
 <section class="notfound" id="notFound" role="alert">
@@ -248,8 +268,8 @@ try {
 
     <?php
     /* One page-level heading per route: home, festival and date pages have no
-       track H1 of their own (QA-001). Track and 404 pages ship theirs already. */
-    if ($route['ok'] && $route['kind'] !== 'track'):
+       track H1 of their own (QA-001). Track, page and 404 pages ship theirs already. */
+    if ($route['ok'] && !in_array($route['kind'], ['track', 'page'], true)):
         if ($route['kind'] === 'festival'):
             $festInfo = bs_festival_info($route['slug']);
             $pageH1 = bs_t($lang, 'festival_h1', [
@@ -266,6 +286,37 @@ try {
     ?>
     <h1 class="page-h1"><?= e($pageH1) ?></h1>
     <?php endif; ?>
+
+    <?php if ($route['kind'] === 'page' && $route['ok'] && ($page = bs_page($route['slug'], $lang)) !== null): ?>
+<section class="page-content" id="pageContent" aria-label="<?= e($page['title']) ?>">
+  <h1 class="page-h1"><?= e($page['title']) ?></h1>
+  <?php if ($page['intro'] !== ''): ?>
+  <p class="page-intro"><?= e($page['intro']) ?></p>
+  <?php endif; ?>
+  <?php foreach ($page['sections'] as $section): ?>
+    <?php if (isset($section['h2'])): ?>
+    <h2><?= e($section['h2']) ?></h2>
+    <?php endif; ?>
+    <?php if (!empty($section['p'])): ?>
+      <?php foreach ($section['p'] as $para): ?>
+      <p><?= e($para) ?></p>
+      <?php endforeach; ?>
+    <?php endif; ?>
+    <?php if (!empty($section['li'])): ?>
+    <ul>
+      <?php foreach ($section['li'] as $item): ?>
+      <li><?= e($item) ?></li>
+      <?php endforeach; ?>
+    </ul>
+    <?php endif; ?>
+    <?php if (!empty($section['p2'])): ?>
+      <?php foreach ($section['p2'] as $para): ?>
+      <p><?= e($para) ?></p>
+      <?php endforeach; ?>
+    <?php endif; ?>
+  <?php endforeach; ?>
+</section>
+<?php endif; ?>
 
     <?php if ($route['kind'] === 'track' && $route['ok'] && ($trackDetail = bs_track($route['slug'])) !== null):
         $lyricsHtml  = bs_lyrics_html($route['slug']);
@@ -344,6 +395,17 @@ try {
       <div class="grid grid-special" id="specialGrid"></div>
     </section>
 
+    <?php if ($adsenseId !== '' && in_array($route['kind'], ['home', 'track', 'festival', 'date'], true)): ?>
+    <div class="ad-slot ad-slot-middle" aria-label="Advertisement">
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="<?= e($adsenseId) ?>"
+           data-ad-slot="1234567891"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
+    <?php endif; ?>
+
     <section class="jyo" id="jyoSection" aria-label="<?= e($t('jyo.aria')) ?>" hidden>
       <div class="special-head">
         <h2 class="jyo-title"><?= e($t('jyo.title')) ?> <small><?= e($t('jyo.sub')) ?></small></h2>
@@ -419,6 +481,17 @@ try {
   </aside>
 </main>
 
+<?php if ($adsenseId !== '' && in_array($route['kind'], ['home', 'track', 'festival', 'date'], true)): ?>
+<div class="ad-slot ad-slot-bottom" aria-label="Advertisement">
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="<?= e($adsenseId) ?>"
+       data-ad-slot="1234567892"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+</div>
+<?php endif; ?>
+
 <div class="mini-bar" id="miniBar" hidden>
   <button type="button" class="mini-main" id="miniOpen" aria-label="<?= e($t('mini.aria')) ?>">
     <span class="mini-title" id="miniTitle">–</span>
@@ -455,6 +528,14 @@ try {
     <a href="#panchangStrip" data-nav="panchangStrip" hidden><?= e($t('nav.panchang')) ?></a>
     <a href="#trackGrid"><?= e($t('nav.catalog')) ?></a>
     <a href="#playerCol"><?= e($t('nav.player')) ?></a>
+    <span class="footer-links-sep" aria-hidden="true">|</span>
+    <?php foreach (bs_page_ids() as $pageId):
+        $pageRoute = ['kind' => 'page', 'lang' => $lang, 'slug' => $pageId, 'date' => null];
+        // Use bs_t_ui (from i18n) for page labels, not bs_t (from seo)
+        $pageLabel = bs_t_ui($lang, 'page.' . $pageId);
+    ?>
+    <a href="<?= e(bs_href($pageRoute)) ?>"><?= e($pageLabel) ?></a>
+    <?php endforeach; ?>
   </nav>
 
   <nav class="footer-langs" aria-label="<?= e($t('nav.lang')) ?>">

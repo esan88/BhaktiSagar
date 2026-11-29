@@ -22,6 +22,14 @@ function bs_seo_texts(): array
             'date_title' => '{date} का पंचांग – वार, तिथि, नक्षत्र, त्योहार | भक्ति सागर',
             'date_h1' => '{date} का पंचांग',
             'date_desc' => '{date} का पंचांग और उस दिन के लिए श्लोक, भजन और आरती के सुझाव।',
+            'page_about_title' => 'भक्ति सागर के बारे में | भक्ति सागर',
+            'page_about_desc' => 'भक्ति सागर एक मुफ़्त भक्ति वेब ऐप है — पंचांग और समय के अनुसार श्लोक, भजन, आरती के सुझाव, YouTube प्लेयर, लाइव दर्शन और चार भाषाएँ।',
+            'page_contact_title' => 'संपर्क करें | भक्ति सागर',
+            'page_contact_desc' => 'भक्ति सागर से संपर्क करने के लिए ईमेल लिखें — हम हर संदेश पढ़ते हैं।',
+            'page_privacy_title' => 'गोपनीयता नीति | भक्ति सागर',
+            'page_privacy_desc' => 'भक्ति सागर क्या जानकारी इकट्ठा करता है, क्या नहीं — कुकीज़, YouTube, Google Fonts और AdSense के बारे में पूरी जानकारी।',
+            'page_terms_title' => 'उपयोग की शर्तें | भक्ति सागर',
+            'page_terms_desc' => 'भक्ति सागर की उपयोग शर्तें: मुफ़्त सेवा, न अकाउंट न फ़ीस, कॉपीराइट, उचित इस्तेमाल और संपर्क।',
             'notfound_title' => 'पेज नहीं मिला | भक्ति सागर',
             'notfound_desc' => 'यह पेज उपलब्ध नहीं है। भक्ति सागर पर आज का पंचांग और भक्ति सुझाव देखें।',
             'notfound_cta' => 'आज का पंचांग और भक्ति सुझाव देखें →',
@@ -39,6 +47,14 @@ function bs_seo_texts(): array
             'date_title' => 'Panchang for {date} – week-day, tithi, nakshatra, festivals | Bhakti Sagar',
             'date_h1' => 'Panchang for {date}',
             'date_desc' => 'Panchang for {date} with shloka, bhajan and aarti suggestions for that day.',
+            'page_about_title' => 'About Bhakti Sagar | Bhakti Sagar',
+            'page_about_desc' => 'Bhakti Sagar is a free devotional web app — panchang-based shloka, bhajan and aarti suggestions, YouTube player, live darshan and four languages.',
+            'page_contact_title' => 'Contact us | Bhakti Sagar',
+            'page_contact_desc' => 'Email us at Bhakti Sagar — we read every message.',
+            'page_privacy_title' => 'Privacy Policy | Bhakti Sagar',
+            'page_privacy_desc' => 'What Bhakti Sagar collects and does not collect — cookies, YouTube embeds, Google Fonts and AdSense explained.',
+            'page_terms_title' => 'Terms of Use | Bhakti Sagar',
+            'page_terms_desc' => 'Bhakti Sagar terms: free service, no accounts, no fees, copyright, acceptable use and contact.',
             'notfound_title' => 'Page not found | Bhakti Sagar',
             'notfound_desc' => 'This page is not available. See today\u2019s panchang and devotional suggestions on Bhakti Sagar.',
             'notfound_cta' => 'See today\u2019s panchang and suggestions →',
@@ -56,6 +72,14 @@ function bs_seo_texts(): array
             'date_title' => '{date} इत्यस्य पञ्चाङ्गम् – वारः, तिथिः, नक्षत्रम्, पर्वाणि | भक्ति सागर',
             'date_h1' => '{date} इत्यस्य पञ्चाङ्गम्',
             'date_desc' => '{date} इत्यस्य पञ्चाङ्गं तद्दिनस्य श्लोक-भजन-आरतीसूचनाः च ।',
+            'page_about_title' => 'भक्ति सागरम् विषये | भक्ति सागर',
+            'page_about_desc' => 'भक्ति सागरम् निःशुल्कं भक्ति जालोपक्रमः — पञ्चाङ्गानुसारं श्लोक-भजन-आरती-सूचना, YouTube यन्त्रं, लाइव दर्शनम् चतुर्भाषासहितम्।',
+            'page_contact_title' => 'सम्पर्कयत्नम् | भक्ति सागर',
+            'page_contact_desc' => 'भक्ति सागरम् ईमेलकेन सम्प्राप्यते — सर्वाणि सन्देशानि पठामः।',
+            'page_privacy_title' => 'गोपनीयतानीतिः | भक्ति सागर',
+            'page_privacy_desc' => 'भक्ति सागरम् किम् संचयति, किम् न — कुकी:, YouTube, Google Fonts, AdSense चेति विवृतम्।',
+            'page_terms_title' => 'उपयोगशर्ताः | भक्ति सागर',
+            'page_terms_desc' => 'भक्ति सागरस्य शर्ताः — निःशुल्का सेवा, न खातं न शुल्कं, कॉपीराइट, यथार्थ उपयोगः सम्पर्कश्च।',
             'notfound_title' => 'पृष्ठं न लभ्यते | भक्ति सागर',
             'notfound_desc' => 'इदं पृष्ठं न विद्यते । भक्तिसागरे अद्य पञ्चाङ्गं भक्तिसूचनाः च पश्यतु ।',
             'notfound_cta' => 'अद्य पञ्चाङ्गं पश्यतु →',
@@ -73,6 +97,14 @@ function bs_seo_texts(): array
             'date_title' => '{date}નું પંચાંગ – વાર, તિથિ, નક્ષત્ર, તહેવાર | ભક્તિ સાગર',
             'date_h1' => '{date}નું પંચાંગ',
             'date_desc' => '{date}નું પંચાંગ અને એ દિવસ માટે શ્લોક, ભજન અને આરતીના સૂચનો.',
+            'page_about_title' => 'ભક્તિ સાગર વિશે | ભક્તિ સાગર',
+            'page_about_desc' => 'ભક્તિ સાગર મફત ભક્તિ વેબ એપ છે — પંચાંગ અને સમય મુજબ શ્લોક, ભજન, આરતીના સૂચનો, YouTube પ્લેયર, લાઇવ દર્શન અને ચાર ભાષાઓ.',
+            'page_contact_title' => 'સંપર્ક કરો | ભક્તિ સાગર',
+            'page_contact_desc' => 'ભક્તિ સાગરને ઇમેઇલ કરો — અમે દરેક સંદેશ વાંચીએ છીએ.',
+            'page_privacy_title' => 'ગોપનીયતા નીતિ | ભક્તિ સાગર',
+            'page_privacy_desc' => 'ભક્તિ સાગર શું સંગ્રહે છે અને શું નહીં — કુકીઝ, YouTube એમ્બેડ, Google Fonts અને AdSense વિશે સંપૂર્ણ માહિતી.',
+            'page_terms_title' => 'ઉપયોગની શરતો | ભક્તિ સાગર',
+            'page_terms_desc' => 'ભક્તિ સાગરની શરતો: મફત સેવા, કોઈ એકાઉન્ટ ન ફી, કોપીરાઇટ, યોગ્ય ઉપયોગ અને સંપર્ક.',
             'notfound_title' => 'પેજ મળ્યું નથી | ભક્તિ સાગર',
             'notfound_desc' => 'આ પેજ ઉપલબ્ધ નથી. ભક્તિ સાગર પર આજનું પંચાંગ અને ભક્તિ સૂચનો જુઓ.',
             'notfound_cta' => 'આજનું પંચાંગ અને ભક્તિ સૂચનો જુઓ →',
@@ -152,6 +184,16 @@ function bs_jsonld(array $route, array $ctx): array
         ]);
     }
 
+    if ($route['kind'] === 'page') {
+        $pageTitle = bs_t($route['lang'], 'page_' . $route['slug'] . '_title');
+        // Extract the page name (before " | Bhakti Sagar")
+        $pageName = preg_replace('/\s*\|\s*.*$/', '', $pageTitle);
+        $items[] = bs_breadcrumb($route, [
+            ['name' => bs_t($route['lang'], 'site'), 'url' => bs_absolute('/')],
+            ['name' => $pageName, 'url' => bs_absolute(bs_path_of($route))],
+        ]);
+    }
+
     return $items;
 }
 
@@ -191,6 +233,9 @@ function bs_seo(array $route): array
         $ctx['festival'] = bs_festival_info($route['slug']);
         $ctx['year'] = $route['date'] !== null ? (int) substr($route['date'], 0, 4) : '';
     }
+    if ($kind === 'page') {
+        $ctx['page'] = bs_page($route['slug'], $lang);
+    }
 
     switch ($kind) {
         case 'track':
@@ -213,6 +258,11 @@ function bs_seo(array $route): array
         case 'date':
             $title = bs_t($lang, 'date_title', ['date' => $route['date']]);
             $description = bs_t($lang, 'date_desc', ['date' => $route['date']]);
+            break;
+        case 'page':
+            $pageKey = $route['slug'];
+            $title = bs_t($lang, 'page_' . $pageKey . '_title');
+            $description = bs_t($lang, 'page_' . $pageKey . '_desc');
             break;
         default:
             if (!$route['ok']) {

@@ -126,6 +126,11 @@
   "footer.visits": "Total visits: {count}",
   "footer.copyright": "© {year} Bhakti Sagar. All rights reserved.",
 
+  "page.about": "About",
+  "page.contact": "Contact",
+  "page.privacy": "Privacy",
+  "page.terms": "Terms",
+
   "api.unavailable": "API unavailable – please check XAMPP/MySQL.",
   "load.error": "The data could not be loaded ({err}).",
   "load.retry": "Try again"

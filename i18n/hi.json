@@ -126,6 +126,11 @@
   "footer.visits": "कुल विज़िट: {count}",
   "footer.copyright": "© {year} भक्ति सागर। सर्वाधिकार सुरक्षित।",
 
+  "page.about": "हमारे बारे में",
+  "page.contact": "संपर्क करें",
+  "page.privacy": "गोपनीयता",
+  "page.terms": "शर्तें",
+
   "api.unavailable": "API अनुपलब्ध – कृपया XAMPP/MySQL जाँचें।",
   "load.error": "डेटा लोड नहीं हो सका ({err})।",
   "load.retry": "फिर से कोशिश करें"

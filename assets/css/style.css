@@ -1586,6 +1586,93 @@ a { color: var(--maroon); }
   .track-play { width: 100%; justify-content: center; padding: 12px 20px; font-size: 1rem; }
 }
 
+/* ---------- Static pages (About, Contact, Privacy, Terms) ---------- */
+.page-content {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  line-height: 1.7;
+}
+.page-content h1 {
+  font-size: 1.75rem;
+  margin-bottom: 8px;
+  color: #7b1e2b;
+}
+.page-content h2 {
+  font-size: 1.25rem;
+  margin-top: 28px;
+  margin-bottom: 10px;
+  color: #7b1e2b;
+  border-bottom: 1px solid #e8dcc8;
+  padding-bottom: 4px;
+}
+.page-content p {
+  margin-bottom: 14px;
+  color: #333;
+}
+.page-content ul {
+  margin: 14px 0 14px 20px;
+  padding-left: 4px;
+}
+.page-content li {
+  margin-bottom: 8px;
+  color: #333;
+}
+.page-content a {
+  color: #7b1e2b;
+  text-decoration: underline;
+}
+.page-content a:hover {
+  color: #5a1520;
+}
+.page-intro {
+  font-size: 1.05rem;
+  color: #555;
+  margin-bottom: 20px;
+}
+
+/* Footer links separator */
+.footer-links-sep {
+  color: #999;
+  margin: 0 8px;
+}
+
+/* ---------- AdSense ad slots ---------- */
+.ad-slot {
+  margin: 24px auto;
+  max-width: 100%;
+  overflow: hidden;
+}
+.ad-slot-top {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+.ad-slot-middle {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+.ad-slot-bottom {
+  margin-top: 24px;
+  margin-bottom: 16px;
+}
+.ad-slot ins {
+  display: block;
+  min-height: 50px; /* placeholder height while ad loads */
+  background: #fafafa;
+  border: 1px dashed #ddd;
+  border-radius: 4px;
+}
+
+/* Hide placeholder styling when ad fills */
+.ad-slot ins.adsbygoogle:not([data-adsbygoogle-status="ready"]) {
+  /* keep placeholder visible until ad loads */
+}
+.ad-slot ins.adsbygoogle[data-adsbygoogle-status="ready"] {
+  background: transparent;
+  border: none;
+  min-height: 0;
+}
+
 /* ---------- Safe area for notched devices ---------- */
 @supports (padding: max(0px)) {
   .topbar { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
@@ -1593,4 +1680,5 @@ a { color: var(--maroon); }
   .layout { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   .mini-bar { left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
   .track-detail { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+  .page-content { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
 }

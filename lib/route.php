@@ -12,6 +12,7 @@ declare(strict_types=1);
  *   /track/{slug}           one track
  *   /festival/{slug}        one festival, pinned to its next occurrence
  *   /date/{Y-m-d}           one panchang day
+ *   /about /contact /privacy /terms
  *   /robots.txt /sitemap.xml
  *
  * Unknown paths render the shell with a 404 status.
@@ -19,6 +20,8 @@ declare(strict_types=1);
 
 const BS_LANGS = ['hi', 'en', 'sa', 'gu'];
 const BS_DEFAULT_LANG = 'hi';
+
+require __DIR__ . '/pages.php';
 
 /** Native-script labels for the switcher — full words read better than HI/EN codes. */
 function bs_lang_label(string $code): string
@@ -251,6 +254,14 @@ function bs_parse_route(?string $path = null): array
     if ($segs === []) {
         return $route;
     }
+
+    // Single-segment static pages: /about /contact /privacy /terms
+    if (count($segs) === 1 && bs_is_page_id($segs[0])) {
+        $route['kind'] = 'page';
+        $route['slug'] = $segs[0];
+        return $route;
+    }
+
     if (count($segs) !== 2) {
         $route['ok'] = false;
         return $route;
@@ -313,6 +324,9 @@ function bs_path_of(array $route): string
         case 'date':
             $segs[] = 'date';
             $segs[] = (string) $route['date'];
+            break;
+        case 'page':
+            $segs[] = (string) $route['slug'];
             break;
     }
     return $segs === [] ? '/' : '/' . implode('/', $segs);

@@ -777,8 +777,81 @@
     }
     var q = state.query.trim().toLowerCase();
     if (q) {
-      var hay = [t.title_hi, t.title_en, t.deity, t.singer, t.tags, t.blurb].join(' ').toLowerCase();
-      if (hay.indexOf(q) === -1) { return false; }
+      var hay = [t.title_hi, t.title_en, t.title_gu, t.deity, t.singer, t.tags, t.blurb].join(' ').toLowerCase();
+      // Multi-word search: all words must match somewhere in the haystack
+      var words = q.split(/\s+/).filter(function (w) { return w.length > 0; });
+      for (var i = 0; i < words.length; i++) {
+        if (hay.indexOf(words[i]) === -1) { return false; }
+      }
+      // Devanagari-aware fallback: if query has only ASCII, also match
+      // common transliterations (e.g. "shiv" matches "शिव", "aarti" matches "आरती")
+      if (/^[a-z0-9\s]+$/.test(q)) {
+        var devHay = [t.title_hi, t.deity, t.tags].join(' ');
+        if (!multiWordMatch(devHay, words)) { return false; }
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Basic Devanagari→Roman mapping for common search terms.
+   * Returns true if all words in `words` match somewhere in `hay` (which may contain Devanagari).
+   */
+  function multiWordMatch(hay, words) {
+    // Common romanized→Devanagari mappings for devotional search
+    var map = {
+      'shiv': 'शिव', 'shiva': 'शिव', 'shivling': 'शिवलिंग', 'shivlinga': 'शिवलिंग',
+      'aarti': 'आरती', 'arti': 'आरती',
+      'bhajan': 'भजन', 'bhajans': 'भजन',
+      'shloka': 'श्लोक', 'shlok': 'श्लोक', 'sloka': 'श्लोक',
+      'mantra': 'मंत्र', 'mantras': 'मंत्र',
+      'ganesh': 'गणेश', 'ganesha': 'गणेश', 'ganpati': 'गणपति', 'ganapati': 'गणपति',
+      'hanuman': 'हनुमान', 'hanumaan': 'हनुमान',
+      'krishna': 'कृष्ण', 'krsna': 'कृष्ण',
+      'ram': 'राम', 'rama': 'राम', 'raghuvar': 'रघुवर', 'raghuvir': 'रघुवीर',
+      'durga': 'दुर्गा', 'ambe': 'अम्बे', 'gauri': 'गौरी',
+      'lakshmi': 'लक्ष्मी', 'laxmi': 'लक्ष्मी',
+      'saraswati': 'सरस्वती',
+      'ganga': 'गंगा', 'gange': 'गंगे',
+      'surya': 'सूर्य', 'sun': 'सूर्य',
+      'shani': 'शनि', 'shanidev': 'शनिदेव',
+      'mahamrityunjaya': 'महामृत्युंजय', 'mahamrityunjay': 'महामृत्युंजय',
+      'tandava': 'ताण्डव', 'tandav': 'ताण्डव',
+      'stotram': 'स्तोत्रम्', 'stotra': 'स्तोत्र', 'stuti': 'स्तुति',
+      'namah': 'नमः', 'namo': 'नमो',
+      'om': 'ॐ', 'aum': 'ॐ',
+      'jai': 'जय', 'jaya': 'जया',
+      'vishnu': 'विष्णु', 'narayan': 'नारायण', 'narayana': 'नारायण',
+      'mahadev': 'महादेव', 'mahadeva': 'महादेव', 'shankar': 'शंकर',
+      'parvati': 'पार्वती', 'gauri': 'गौरी',
+      'kali': 'काली', 'kalika': 'कालिका',
+      'navratri': 'नवरात्रि', 'navaratri': 'नवरात्रि',
+      'shivaratri': 'शिवरात्रि', 'mahashivratri': 'महाशिवरात्रि',
+      'janmashtami': 'जन्माष्टमी', 'krishnashtami': 'कृष्णाष्टमी',
+      'ganeshchaturthi': 'गणेशचतुर्थी', 'ganeshchaturthi': 'गणेशचतुर्थी',
+      'diwali': 'दीवाली', 'deepavali': 'दीपावली',
+      'holi': 'होली',
+      'guru': 'गुरु', 'gurupurnima': 'गुरुपूर्णिमा',
+      'ekadashi': 'एकादशी', 'ekadasi': 'एकादशी',
+      'pradosh': 'प्रदोष', 'pradosham': 'प्रदोषम्',
+      'chaturthi': 'चतुर्थी', 'chathurthi': 'चतुर्थी',
+      'purnima': 'पूर्णिमा', 'amavasya': 'अमावस्या',
+      'brahma': 'ब्रह्म', 'muhurta': 'मुहूर्त', 'brahmamuhurta': 'ब्रह्ममुहूर्त',
+      'pratah': 'प्रातः', 'prata': 'प्रात',
+      'madhyahna': 'मध्याह्न', 'madhyahn': 'मध्याह्न',
+      'sandhya': 'संध्या', 'sandhya': 'संध्या',
+      'godhuli': 'गोधूलि', 'godhul': 'गोधूल',
+      'ratri': 'रात्रि', 'ratri': 'रात्रि',
+    };
+    var loweredHay = hay.toLowerCase();
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (loweredHay.indexOf(w) !== -1) { continue; }
+      var dev = map[w];
+      if (dev && hay.indexOf(dev) !== -1) { continue; }
+      // Also try the reverse: if hay has romanized but query has devanagari
+      // (unlikely since we lowercased, but keep for completeness)
+      return false;
     }
     return true;
   }

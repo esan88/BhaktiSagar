@@ -29,6 +29,16 @@ function bs_sitemap_groups(): array
         'changefreq' => 'daily',
     ];
 
+    // Static pages (About, Contact, Privacy, Terms)
+    foreach (bs_page_ids() as $pageId) {
+        $groups[] = [
+            'paths' => $paths('page', $pageId),
+            'lastmod' => date('Y-m-d', (int) @filemtime(dirname(__DIR__) . '/data/pages/' . $pageId . '.php')),
+            'priority' => '0.6',
+            'changefreq' => 'monthly',
+        ];
+    }
+
     $catalogMtime = date('Y-m-d', (int) @filemtime(dirname(__DIR__) . '/data/catalog.php'));
     foreach (bs_catalog()['tracks'] as $track) {
         $groups[] = [
