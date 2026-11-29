@@ -1,0 +1,43 @@
+Bhakti Sagar — Copyright Notice and License
+===========================================
+
+Copyright (c) 2026 Bhakti Sagar project authors. All rights reserved.
+
+This repository and the website it produces are proprietary software.
+
+No permission is granted to copy, modify, distribute, sublicense, publish,
+sell, or create derivative works of this code, in whole or in part, without
+the prior written permission of the copyright holders.
+
+The website content (text, translations, catalogue data, branding) is
+likewise protected by copyright.
+
+---------------------------------------------------------------------------
+Third-party components
+---------------------------------------------------------------------------
+
+The project incorporates or invokes the third-party components listed below,
+each of which remains subject to its own license. Their licenses are not
+affected by this notice.
+
+1. @ishubhamx/panchangam-js (Drik Ganita panchang engine)
+   Copyright (c) Shubham Mishra and contributors.
+   Licensed under the MIT License: https://github.com/ishubhamx/Hindu-Panchangam-Legal
+   Used at build time by tools/generate-panchang.mjs to generate
+   data/panchang.json. The MIT license text is distributed with the package
+   in tools/node_modules (not part of the deployed website).
+
+2. Google Fonts — Mukta, Noto Sans Gujarati, Tiro Devanagari Hindi
+   Copyright their respective authors.
+   Licensed under the SIL Open Font License 1.1.
+   Served at runtime via the Google Fonts CDN (fonts.googleapis.com /
+   fonts.gstatic.com). The fonts are not bundled with this repository.
+
+3. YouTube embeds
+   All audio/video content played or embedded by this website is the
+   property of its respective owners (devotional YouTube channels such as
+   T-Series Bhakti Sagar, Shemaroo Bhakti, Rajshri Soul, temple channels,
+   Parmarth Niketan, etc.). This website embeds those streams through the
+   official YouTube player and claims no ownership of them. Use of the
+   YouTube embed player is governed by the YouTube Terms of Service:
+   https://www.youtube.com/t/terms

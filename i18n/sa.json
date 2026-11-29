@@ -38,11 +38,13 @@
   "special.sub": "पञ्चाङ्गानुसारं (वारः · तिथिः · पर्व)",
   "special.nowTag": "पञ्चाङ्गसूचना",
 
-  "jyo.aria": "ज्योतिर्लिंग लाइव दर्शन",
-  "jyo.title": "ज्योतिर्लिंग लाइव दर्शनम्",
-  "jyo.sub": "YouTube माध्यमेन मन्दिरानां सजीवप्रसारणम्",
+  "jyo.aria": "लाइव दर्शन",
+  "jyo.title": "लाइव दर्शनम्",
+  "jyo.sub": "YouTube माध्यमेन मन्दिरानां गंगायाः च सजीवप्रसारणम्",
   "jyo.live": "सजीवम्",
   "jyo.play": "{name} इत्यस्य लाइवदर्शनं पश्यतु",
+  "jyo.mute": "{name} मौनं कुरु",
+  "jyo.unmute": "{name} मौनं विमोचय",
 
 
   "toolbar.aria": "छाननी",
@@ -120,17 +122,8 @@
   "noscript": "अस्मिन् साइट् चालयितुं JavaScript सक्षमं कुरुत । विना JavaScript वादकः सूचनाः च न दृश्यन्ते ।",
   "footer.about": "पञ्चाङ्गस्य (वारः, तिथिः, नक्षत्रम्, पर्वाणि) आधारेण श्लोकानां भजनानां आरतीनां सूचनाः ।",
   "footer.legal": "लगिनं नास्ति, शुल्कं नास्ति । गीतानि YouTube इत्यत्र प्रसिद्धभक्तिचैनलैः (T-Series Bhakti Sagar, Shemaroo Bhakti, Rajshri Soul इत्यादिभिः) चाल्यन्ते ।",
-
-  "footer.source": "आँकडास्रोतः",
-  "footer.mysql": "MySQL",
-  "footer.catalog": "अन्तर्निहितसूची (fallback)",
-  "footer.dataset": "अन्तर्निहितआँकडासमूहः",
-  "footer.tracks": "गीतानि",
-  "footer.panchang": "पञ्चाङ्गम्",
-  "footer.location": "स्थानम्",
-  "footer.updated": "अद्यतमम्",
   "footer.links": "साइटसम्पर्काः",
-  "footer.visits": "पर्यटनानि: {count}",
+  "footer.visits": "कुलपर्यटनानि: {count}",
   "footer.copyright": "© {year} भक्तिसागरः। सर्वाधिकाराणि रक्षितानि।",
 
   "api.unavailable": "API अनुपलब्धम् — कृपया XAMPP/MySQL पश्यतु ।",

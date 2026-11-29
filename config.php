@@ -3,20 +3,12 @@ declare(strict_types=1);
 
 /*
  * Bhakti Sagar - configuration
- * Works out of the box with XAMPP (root / empty password).
+ * Works out of the box with XAMPP (Apache only - no database).
  * Override with environment variables when needed:
- *   BHAKTI_DB_HOST, BHAKTI_DB_PORT, BHAKTI_DB_NAME, BHAKTI_DB_USER, BHAKTI_DB_PASS
+ *   BHAKTI_SITE_URL (public origin for canonical URLs / sitemap)
  */
 
 return [
-    'db' => [
-        'host' => getenv('BHAKTI_DB_HOST') ?: '127.0.0.1',
-        'port' => (int) (getenv('BHAKTI_DB_PORT') ?: 3306),
-        'name' => getenv('BHAKTI_DB_NAME') ?: 'bhakti_sagar',
-        'user' => getenv('BHAKTI_DB_USER') ?: 'root',
-        'pass' => getenv('BHAKTI_DB_PASS') !== false ? getenv('BHAKTI_DB_PASS') : '',
-        'charset' => 'utf8mb4',
-    ],
     'timezone' => 'Asia/Kolkata',
     // Public origin used for canonical URLs, Open Graph and the sitemap.
     // Leave empty to derive it from the request (works on localhost).

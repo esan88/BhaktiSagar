@@ -36,6 +36,46 @@ $seo   = bs_seo($route);
 $base  = bs_base_path();
 $lang  = $route['lang'];
 
+/**
+ * Aggregate page-view counter for the footer: one number in data/visits.txt,
+ * written under an exclusive lock. No cookies, no personal data, nothing
+ * client-side. Returns null when the file is unwritable — app.js then falls
+ * back to its per-browser count.
+ */
+function bs_count_visit(): ?string
+{
+    static $done = false;
+    if ($done) {
+        return null;
+    }
+    $done = true;
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+        return null;
+    }
+    $fp = @fopen(__DIR__ . '/data/visits.txt', 'c+');
+    if ($fp === false) {
+        return null;
+    }
+    $total = 1;
+    if (flock($fp, LOCK_EX)) {
+        $raw = stream_get_contents($fp);
+        $n = is_string($raw) ? trim($raw) : '';
+        $total = ($n !== '' && ctype_digit($n)) ? (int) $n + 1 : 1;
+        ftruncate($fp, 0);
+        rewind($fp);
+        fwrite($fp, (string) $total);
+        fflush($fp);
+        flock($fp, LOCK_UN);
+    }
+    fclose($fp);
+    return (string) $total;
+}
+
+/* Count real page views only (200 HTML pages — not 404s, robots or sitemap). */
+$visits = ($seo['status'] === 200 && in_array($route['kind'], ['home', 'track', 'festival', 'date'], true))
+    ? bs_count_visit()
+    : null;
+
 /** Chrome strings for this language (see lib/i18n.php). */
 $t = static function (string $key, array $vars = []) use ($lang): string {
     return bs_t_ui($lang, $key, $vars);
@@ -89,7 +129,9 @@ $assetVer = static function (string $path): string {
 <link rel="dns-prefetch" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://www.youtube.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="preload" as="style">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="<?= e($base) ?>/assets/css/style.css?v=<?= e($assetVer('assets/css/style.css')) ?>">
 <script>
 /* apply the stored text size before first paint (senior-friendly default) */
@@ -429,7 +471,7 @@ try {
     <?php endforeach; ?>
   </nav>
 
-  <p class="footer-meta" id="footerMeta"></p>
+  <p class="footer-meta" id="footerMeta"<?= $visits !== null ? ' data-visits="' . e($visits) . '"' : '' ?>></p>
 </footer>
 
 <script>window.__ROUTE__ = <?= json_encode($jsRoute, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;</script>

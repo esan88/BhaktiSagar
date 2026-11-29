@@ -17,6 +17,10 @@ tools/queries*.txt
 tools/ids-all.txt
 tools/jyot-candidates.txt
 
+# Runtime cache / state (regenerated on server)
+data/live-cache/
+data/visits.txt
+
 # Editor / OS noise
 .DS_Store
 Thumbs.db

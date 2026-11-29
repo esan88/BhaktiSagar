@@ -10,7 +10,7 @@ declare(strict_types=1);
  *   var      (1)  – वार (weekday)
  *
  * 'tracks' में data/catalog.php के slugs हैं।
- * db/seed.php इसे `day_rules` टेबल में लोड करता है; api/ fallback में इसी फ़ाइल को पढ़ता है।
+ * api/ इसी फ़ाइल को सीधे पढ़ता है (कोई डेटाबेस नहीं) — बदलाअगली पेज लोड पर लागू।
  */
 
 $tithi_groups = [

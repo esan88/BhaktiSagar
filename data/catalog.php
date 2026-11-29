@@ -3,9 +3,8 @@ declare(strict_types=1);
 
 /*
  * Single source of truth for the devotional catalogue.
- * db/seed.php loads this file into MySQL.
- * If MySQL is unavailable, api/ serves this data directly (fallback mode),
- * so the site always works.
+ * api/index.php serves this data directly on every request — no database,
+ * so a change here takes effect on the next page load.
  *
  * All YouTube ids were verified against YouTube's oEmbed API.
  */

@@ -524,17 +524,42 @@ a { color: var(--maroon); }
 .fullscreen-fab svg { width: 20px; height: 20px; fill: currentColor; }
 .fullscreen-fab:hover { transform: scale(1.08); background: var(--saffron); color: #fff; }
 
+.mute-fab {
+  position: absolute;
+  left: 58px;
+  bottom: 10px;
+  z-index: 2;
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  border: none;
+  display: grid;
+  place-items: center;
+  background: rgba(255,255,255,.94);
+  color: var(--maroon);
+  box-shadow: 0 6px 16px rgba(0,0,0,.28);
+  transition: transform .15s ease, background .15s ease;
+}
+.mute-fab svg { width: 20px; height: 20px; fill: currentColor; }
+.mute-fab:hover { transform: scale(1.08); background: var(--saffron); color: #fff; }
+.mute-fab[data-muted="1"] .mute-icon-on { display: none; }
+.mute-fab[data-muted="1"] .mute-icon-off { display: block; }
+.mute-fab[data-muted="0"] .mute-icon-on { display: block; }
+.mute-fab[data-muted="0"] .mute-icon-off { display: none; }
+
 /* Mobile jyotirlinga cards */
 @media (max-width: 480px) {
   .jyo-preview iframe { pointer-events: auto; } /* allow touch to play on mobile */
   .track-card.is-jyo .play-fab,
-  .track-card.is-jyo .fullscreen-fab {
+  .track-card.is-jyo .fullscreen-fab,
+  .track-card.is-jyo .mute-fab {
     display: none; /* hide buttons on mobile so they don't overlay the video */
   }
   .play-fab { width: 56px; height: 56px; right: 12px; bottom: 12px; }
   .play-fab svg { width: 28px; height: 28px; }
   .fullscreen-fab { width: 48px; height: 48px; left: 12px; bottom: 12px; }
   .fullscreen-fab svg { width: 24px; height: 24px; }
+  .mute-fab { width: 48px; height: 48px; left: 68px; bottom: 12px; }
+  .mute-fab svg { width: 24px; height: 24px; }
   .badge-live { font-size: .75rem; padding: 4px 10px; }
 }
 

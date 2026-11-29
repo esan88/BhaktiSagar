@@ -336,7 +336,14 @@ function bs_site_url(): string
     }
     $https = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
         || (strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
-    $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    // Canonical / Open Graph / sitemap URLs are built from the Host header, so
+    // only ever reflect a syntactically valid one (host[:port], no spaces,
+    // quotes, slashes or CR/LF). Set BHAKTI_SITE_URL in production to pin the
+    // origin outright — that is the strongest form of this fix.
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+    if (preg_match('/\A[A-Za-z0-9.-]{1,253}(:\d{1,5})?\z/', $host) !== 1) {
+        $host = 'localhost';
+    }
     return ($https ? 'https' : 'http') . '://' . $host . bs_base_path();
 }
 

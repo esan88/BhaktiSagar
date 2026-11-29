@@ -81,6 +81,33 @@
     return (route.base || '') + '/api/?' + q.join('&');
   }
 
+  // Phase 2: the darshan list inside the suggest payload is served straight from
+  // the server's cache so the page paints instantly. This second, non-blocking
+  // call lets the server re-check the YouTube live streams (in parallel) and we
+  // swap the cards in only if the live set actually changed.
+  function liveUrl() {
+    return (route.base || '') + '/api/?action=live';
+  }
+
+  function refreshLive() {
+    if (!el.jyoSection || state.liveRefreshing) { return; }
+    state.liveRefreshing = true;
+    fetch(liveUrl(), { headers: { 'Accept': 'application/json' } })
+      .then(function (res) {
+        if (!res.ok) { throw new Error('HTTP ' + res.status); }
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data.ok || !Array.isArray(data.jyotirlingas)) { return; }
+        state.jyotirlingas = data.jyotirlingas;
+        // renderJyo() only rebuilds the grid when the live id set changed, so
+        // the autoplaying previews are not restarted on an unchanged answer.
+        renderJyo();
+      })
+      .catch(function () { /* keep the cached cards as they are */ })
+      .then(function () { state.liveRefreshing = false; });
+  }
+
   var state = {
     slots: [],
     tracks: [],
@@ -96,6 +123,7 @@
     jyotirlingas: [],
     jyoLive: [],
     jyoRenderedKey: '',
+    liveRefreshing: false,
     currentSlot: null,
     slotFilter: 'auto',
     typeFilter: 'all',
@@ -505,6 +533,11 @@
         '<button type="button" class="fullscreen-fab" data-jfs="' + i + '" aria-label="' +
           esc(str('player.fullscreen') + ' ' + name) + '">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>' +
+        '</button>' +
+        '<button type="button" class="mute-fab" data-jmute="' + i + '" data-muted="1" aria-label="' +
+          esc(str('jyo.unmute') + ' ' + name) + '">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true" class="mute-icon-on"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 12c0-1.6-.9-3-2.3-3.7v7.4c1.4-.7 2.3-2.1 2.3-3.7z"/></svg>' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true" class="mute-icon-off" hidden><path d="M4 9v6h4l5 4V5L8 9H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4.5 4.5l15 15"/></svg>' +
         '</button>' +
       '</div>' +
       '<div class="track-body">' +
@@ -1519,16 +1552,20 @@ function applyFullscreenUI(isFullscreen) {
     renderPanchang();
     renderSpecial();
     renderJyo();
+    refreshLive(); // phase 2: fills in / corrects the live darshan cards, no wait
     updateCurrentSlot();
     applyFilters();
     applyRoute();
     renderQueue();
     state.booted = true;
 
-    // Visit counter + copyright in footer
-    var visitCount = storeGet('bs.visitCount') || 0;
-    visitCount++;
-    storeSet('bs.visitCount', visitCount);
+    // Total visits (server-side count in data-visits) + copyright in footer;
+    // falls back to the per-browser count when the server file is unwritable.
+    var visitCount = parseInt((el.footerMeta && el.footerMeta.getAttribute('data-visits')) || '', 10);
+    if (!(visitCount > 0)) {
+      visitCount = (storeGet('bs.visitCount') || 0) + 1;
+      storeSet('bs.visitCount', visitCount);
+    }
     if (el.footerMeta) {
       var year = new Date().getFullYear();
       el.footerMeta.textContent = str('footer.visits', { count: visitCount }) + ' · ' + str('footer.copyright', { year: year });

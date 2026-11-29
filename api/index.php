@@ -2,13 +2,16 @@
 declare(strict_types=1);
 
 /*
- * JSON API for Bhakti Sagar.
+ * JSON API for Bhakti Sagar — NO DATABASE. Everything is served straight from
+ * the bundled files in data/ (catalog, day rules, panchang datasets, live cache),
+ * which makes every response fast and the site fully portable.
  *
- *   GET api/?action=suggest   full payload: slots, tracks, current slot, shloka of the day
- *   GET api/?action=health    database status
- *
- * Reads from MySQL when available, otherwise falls back to data/catalog.php,
- * so the website never breaks even if the database is offline.
+ *   GET api/?action=suggest   full payload: slots, tracks, current slot, shloka of
+ *                             the day, panchang, day matches, cached live darshan
+ *   GET api/?action=live      phase 2: refresh stale YouTube live ids IN PARALLEL
+ *                             and return the darshan list (the page fires this in
+ *                             the background after it has already painted)
+ *   GET api/?action=health    status
  */
 
 $root = dirname(__DIR__);
@@ -24,26 +27,6 @@ function json_out(array $payload, int $status = 200): void
     http_response_code($status);
     echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR);
     exit;
-}
-
-function db_connect(array $config): ?PDO
-{
-    try {
-        $db = $config['db'];
-        $pdo = new PDO(
-            sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $db['host'], $db['port'], $db['name'], $db['charset']),
-            $db['user'],
-            $db['pass'],
-            [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_TIMEOUT => 3,
-            ]
-        );
-        return $pdo;
-    } catch (Throwable $e) {
-        return null;
-    }
 }
 
 function slots_from_catalog(array $catalog): array
@@ -89,8 +72,7 @@ function normalize_track(array $row): array
 
 /**
  * Stanza count for a slug. Always read from data/lyrics.php - the same file
- * the track page renders from - because the MySQL `tracks` table has no lyrics
- * column, so both MySQL and catalogue mode stay in agreement.
+ * the track page renders from, so the API and the track page stay in agreement.
  */
 function lyrics_data(): array
 {
@@ -115,7 +97,7 @@ function lyrics_count(string $slug): int
     return array_key_exists('hi', $raw) ? 1 : count($raw);
 }
 
-function load_tracks(?PDO $pdo, array $catalog): array
+function load_tracks(array $catalog): array
 {
     $withLyrics = static function (array $rows): array {
         foreach ($rows as &$row) {
@@ -125,33 +107,11 @@ function load_tracks(?PDO $pdo, array $catalog): array
         return $rows;
     };
 
-    if ($pdo instanceof PDO) {
-        try {
-            $rows = $pdo->query('SELECT slug, title_hi, title_en, title_gu, type, deity, singer, youtube_id, slots, tags, blurb, sort_order
-                                 FROM tracks WHERE is_active = 1 ORDER BY sort_order, id')->fetchAll();
-            if ($rows) {
-                return $withLyrics(array_map('normalize_track', $rows));
-            }
-        } catch (Throwable $e) {
-            // fall through to bundled catalogue
-        }
-    }
     return $withLyrics(array_map('normalize_track', $catalog['tracks']));
 }
 
-function load_shlokas(?PDO $pdo, array $catalog): array
+function load_shlokas(array $catalog): array
 {
-    if ($pdo instanceof PDO) {
-        try {
-            $rows = $pdo->query('SELECT `key`, sanskrit, translit, source, meaning_hi
-                                 FROM daily_shlokas WHERE is_active = 1 ORDER BY id')->fetchAll();
-            if ($rows) {
-                return $rows;
-            }
-        } catch (Throwable $e) {
-            // fall through to bundled catalogue
-        }
-    }
     return $catalog['daily_shlokas'];
 }
 
@@ -213,8 +173,7 @@ function resolve_location(array $registry): array
 
 /**
  * Dataset path for a city. The default city keeps the original
- * data/panchang.json (also the source of truth for db/seed.php); every other
- * city lives in data/panchang/<key>.json.
+ * data/panchang.json; every other city lives in data/panchang/<key>.json.
  *
  * Only keys present in locations.json are ever used, so no path traversal.
  */
@@ -236,20 +195,44 @@ function panchang_file(string $root, array $loc, array $registry): string
 require_once __DIR__ . '/../lib/live.php';
 
 /**
- * The twelve Jyotirlingas with their YouTube LIVE darshan streams.
+ * The live-darshan list: the twelve Jyotirlingas (data/jyotirlingas.php) plus
+ * the extra channels in data/live_channels.php (e.g. Live Ganga Aarti at
+ * Rishikesh — Parmarth Niketan).
  *
- * Each entry has a `channel_id` (official YouTube channel). The API resolves
- * the *currently* live video ID from that channel on every request.
- * Only streams that are LIVE right now get `available = true` and a `youtube_id`.
- * Entries without a channel_id or with no live stream right now get
- * `available = false` and `youtube_id = null` — the site hides them.
+ * Each entry has a `channel_id` (official YouTube channel) and a cached live
+ * video id in data/live-cache/. This is the PHASE-1 (instant) path: it only
+ * reads the cache — stale values are still served (stale-while-revalidate), so
+ * the page never waits on YouTube.
+ *
+ * With $refresh = true (api/?action=live) the stale/missing entries are
+ * re-checked IN PARALLEL first, then the same list is built from the cache.
+ *
+ * Entries with no channel_id or no live stream get `available = false` and
+ * `youtube_id = null` — the site hides them.
  */
-function load_jyotirlingas(string $root): array
+function load_jyotirlingas(string $root, bool $refresh = false): array
 {
     $file = require $root . '/data/jyotirlingas.php';
     if (!is_array($file)) {
-        return [];
+        $file = [];
     }
+    $extra = is_file($root . '/data/live_channels.php')
+        ? require $root . '/data/live_channels.php'
+        : [];
+    if (is_array($extra) && $extra !== []) {
+        $file = array_merge($file, $extra);
+    }
+
+    if ($refresh) {
+        $channels = [];
+        foreach ($file as $j) {
+            if (is_array($j) && isset($j['channel_id'])) {
+                $channels[] = (string) $j['channel_id'];
+            }
+        }
+        refresh_live_channels($channels, LIVE_CACHE_TTL_MINUTES);
+    }
+
     $out = [];
     foreach ($file as $j) {
         if (!is_array($j)) {
@@ -257,10 +240,9 @@ function load_jyotirlingas(string $root): array
         }
         $channelId = isset($j['channel_id']) ? (string) $j['channel_id'] : '';
         $liveId = null;
-        $available = false;
         if ($channelId !== '' && preg_match('/^UC[A-Za-z0-9_-]{22}$/', $channelId)) {
-            $liveId = resolve_live_id_cached($channelId, 5); // 5-min cache
-            $available = $liveId !== null;
+            $entry = read_live_cache($channelId);
+            $liveId = $entry['id'] ?? null;
         }
         $out[] = [
             'order' => (int) ($j['order'] ?? 0),
@@ -272,7 +254,7 @@ function load_jyotirlingas(string $root): array
             'youtube_id' => $liveId,
             'channel' => (string) ($j['channel'] ?? ''),
             'verified_on' => (string) ($j['verified_on'] ?? ''),
-            'available' => $available,
+            'available' => $liveId !== null,
         ];
     }
     return $out;
@@ -280,19 +262,8 @@ function load_jyotirlingas(string $root): array
 
 /* ---------------- panchang (वार / तिथि / नक्षत्र / त्योहार) ---------------- */
 
-function load_day_rules(?PDO $pdo, array $dayRules): array
+function load_day_rules(array $dayRules): array
 {
-    if ($pdo instanceof PDO) {
-        try {
-            $rows = $pdo->query('SELECT rule_type, match_val, priority, badge_hi, note_hi, track_slugs
-                                 FROM day_rules WHERE is_active = 1 ORDER BY priority DESC, id')->fetchAll();
-            if ($rows) {
-                return $rows;
-            }
-        } catch (Throwable $e) {
-            // fall through to bundled rules
-        }
-    }
     $out = [];
     foreach ($dayRules['rules'] as $rule) {
         $out[] = [
@@ -378,23 +349,8 @@ function hi_maps(): array
     ];
 }
 
-function load_panchang(?PDO $pdo, string $dateKey, string $jsonFile, array $dict): ?array
+function load_panchang(string $dateKey, string $jsonFile, array $dict): ?array
 {
-    if ($pdo instanceof PDO) {
-        try {
-            $stmt = $pdo->prepare('SELECT d, var_num, var_key, var_hi, tithi, tithi_hi, paksha, paksha_hi,
-                                          nakshatra, nakshatra_hi, sunrise, sunset, festivals
-                                   FROM panchang_days WHERE d = :d');
-            $stmt->execute([':d' => $dateKey]);
-            $row = $stmt->fetch();
-            if ($row) {
-                $row['source'] = 'mysql';
-                return normalize_panchang_row($row, $dict);
-            }
-        } catch (Throwable $e) {
-            // fall through to bundled dataset
-        }
-    }
     if (is_file($jsonFile)) {
         $raw = file_get_contents($jsonFile);
         $data = $raw === false ? null : json_decode($raw, true);
@@ -484,16 +440,28 @@ function day_matches(array $rules, ?array $panchang, array $tithiGroups, string 
 }
 
 $action = isset($_GET['action']) ? (string) $_GET['action'] : 'suggest';
-$pdo = db_connect($config);
-$source = $pdo instanceof PDO ? 'mysql' : 'fallback';
+$source = 'files';
 
 if ($action === 'health') {
     json_out([
         'ok' => true,
         'app' => $config['app_name_en'],
-        'db' => $pdo instanceof PDO,
+        'db' => false,
         'source' => $source,
         'php' => PHP_VERSION,
+    ]);
+}
+
+if ($action === 'live') {
+    // Phase 2 — fired by the page in the background. Re-checks only the stale
+    // YouTube live ids, all channels IN PARALLEL, then answers from the cache.
+    $t0 = microtime(true);
+    $items = load_jyotirlingas($root, true);
+    json_out([
+        'ok' => true,
+        'source' => $source,
+        'took_ms' => (int) round((microtime(true) - $t0) * 1000),
+        'jyotirlingas' => $items,
     ]);
 }
 
@@ -505,10 +473,10 @@ $tz = new DateTimeZone($config['timezone']);
 $now = new DateTimeImmutable('now', $tz);
 $minutes = ((int) $now->format('G')) * 60 + (int) $now->format('i');
 $currentSlot = slot_at($catalog['slots'], $minutes);
-$shlokas = load_shlokas($pdo, $catalog);
+$shlokas = load_shlokas($catalog);
 $dayIndex = (int) $now->format('z');
 $shloka = $shlokas ? $shlokas[$dayIndex % count($shlokas)] : null;
-$tracks = load_tracks($pdo, $catalog);
+$tracks = load_tracks($catalog);
 
 // panchang-based suggestions (वार / तिथि / नक्षत्र / त्योहार)
 // optional ?date=YYYY-MM-DD pins the panchang day (used for testing/preview)
@@ -523,17 +491,13 @@ if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $dateParam)) {
 $weekdayOf = DateTimeImmutable::createFromFormat('!Y-m-d', $dateKey);
 $weekdayKey = $weekdayOf === false ? strtolower(substr($now->format('D'), 0, 3)) : strtolower(substr($weekdayOf->format('D'), 0, 3));
 $dayRules = require $root . '/data/day_rules.php';
-$rules = load_day_rules($pdo, $dayRules);
+$rules = load_day_rules($dayRules);
 
 // location-aware panchang: ?city=<key> (default: New Delhi)
 $locations = load_locations($root);
 $location = resolve_location($locations);
-$isDefaultCity = (string) ($location['key'] ?? '') === (string) ($locations['default'] ?? '');
 $panchangFile = panchang_file($root, $location, $locations);
-// the panchang_days table only holds the default city – never serve another
-// city's rows out of MySQL
-$panchangPdo = $isDefaultCity ? $pdo : null;
-$panchang = load_panchang($panchangPdo, $dateKey, $panchangFile, load_festival_dict($panchangFile));
+$panchang = load_panchang($dateKey, $panchangFile, load_festival_dict($panchangFile));
 $matches = day_matches($rules, $panchang, $dayRules['tithi_groups'], $weekdayKey);
 
 json_out([

@@ -7,17 +7,21 @@ of the day, with an embedded **YouTube player** and a play queue.
 
 - No login, no signup, no fees — open and play.
 - Works perfectly on mobile and desktop.
-- **Live darshan of the Jyotirlingas**: the home page carries a section with the temples'
+- **Live darshan — Jyotirlingas + Ganga Aarti**: the home page carries a section with the temples'
   official **YouTube live streams** (currently 11 of the 12 — Somnath, Mallikarjuna,
   Mahakaleshwar, Omkareshwar, Vaijnath, Bhimashankar, Rameshwaram, Nageshwar,
   Kashi Vishwanath, Trimbakeshwar, Baidyanath; Grishneshwar appears when an official
-  live channel is found). **Only streams that are LIVE right now are shown** — the server
-  resolves the current live video ID from each temple's official YouTube channel on every
-  request (5-minute cache). Every live card autoplays its own stream, muted, as soon as
-  the page loads (they pause with the tab). The card's button icon always mirrors that
-  stream's real state — pause while it plays, play while it's paused — and taps toggle it.
-  Tapping the card itself loads the darshan into the main player, where one tap on the
-  sound button unmutes it.
+  live channel is found) plus the **Live Ganga Aarti at Rishikesh** from the official
+  Parmarth Niketan channel (extra channels live in `data/live_channels.php`).
+  **Only streams that are LIVE right now are shown**. Resolution is
+  **two-phase** so it never blocks the page: `action=suggest` answers instantly from the
+  5-minute cache (stale values are still served), then the browser fires `action=live` in the
+  background, which re-checks every stale channel **in parallel** (~1 s for the whole batch) and swaps the
+  cards in only if the live set actually changed. Every live card autoplays its own stream,
+  muted, as soon as the page loads (they pause with the tab). The card's button icon always
+  mirrors that stream's real state — pause while it plays, play while it's paused — and taps
+  toggle it. Tapping the card itself loads the darshan into the main player, where one tap on
+  the sound button unmutes it.
 - **Elderly-friendly**: a **text-size control** (button in the top bar, cycles 100% → 112% → 125% root
   font-size) persists across visits; all interactive targets meet ≥48 px min-height; tiny
   font sizes raised to a readable floor; contrast improved; global `:focus-visible` ring.
@@ -30,9 +34,13 @@ of the day, with an embedded **YouTube player** and a play queue.
 - **Quick links**: a sticky pill nav under the header (and the same links in the footer, plus the
   language switcher) jumps to Live darshan, आज विशेष, पंचांग, the song catalogue and the player.
 - Panchang data (vara/tithi/nakshatra + 200+ festivals) is **generated once and stored permanently**
-  in `data/panchang.json` **and** the MySQL `panchang_days` table.
-- Links are stored in **MySQL**, served by a small **PHP** JSON API.
-- If MySQL is offline, the API automatically falls back to the bundled catalogue, so the site never breaks.
+  in `data/panchang.json`.
+- **No database.** All content (tracks, shlokas, day rules, panchang, live cache) is served by a
+  small **PHP** JSON API straight from the bundled files in `data/` — no MySQL, no seeding, no
+  connection timeouts, and nothing to install beyond PHP itself.
+- **Fast first load**: `action=suggest` answers in ~20–50 ms from the files; the 12 Jyotirlinga
+  live streams are resolved *after* the page has already painted (see "Live darshan resolution"
+  below), so nobody ever waits on YouTube.
 
 All **59 YouTube videos** in the catalogue were verified twice before being stored: once against
 YouTube's **oEmbed API** (title + channel), and once by **actually playing them in the embedded
@@ -55,7 +63,7 @@ embedding), so they were replaced with playback-verified alternates (`tools/veri
 | Frontend  | HTML5, CSS3, vanilla JavaScript (no build step, no framework) |
 | Player    | YouTube IFrame Player API |
 | Backend   | PHP 8 (works with PHP 7.4+) |
-| Database  | MySQL / MariaDB (XAMPP ships MariaDB) |
+| Database  | **None** — bundled JSON/PHP files in `data/` (no MySQL/MariaDB needed) |
 | Fonts     | Google Fonts (Mukta + Tiro Devanagari Hindi + Noto Sans Gujarati) – optional, site works without them |
 
 ## Folder structure
@@ -63,17 +71,17 @@ embedding), so they were replaced with playback-verified alternates (`tools/veri
 ```
 bhakti-sagar/
 ├── index.php              # main page (responsive UI)
-├── config.php             # DB credentials / environment overrides
+├── config.php             # environment overrides (site URL, timezone)
 ├── api/
-│   └── index.php          # JSON API: suggest + health  (MySQL with fallback)
+│   └── index.php          # JSON API: suggest + live + health  (file-only, no database)
 ├── data/
 │   ├── catalog.php        # single source of truth: 59 tracks, slots, 17 daily shlokas
 │   ├── day_rules.php      # वार / तिथि / त्योहार → track rules (49 rules)
 │   ├── jyotirlingas.php   # the 12 Jyotirlingas + their YouTube LIVE darshan ids
-│   └── panchang.json      # generated permanent dataset: 2026-01-01 → 2028-12-31
-├── db/
-│   ├── schema.sql         # database + tables (tracks, daily_shlokas, panchang_days, day_rules)
-│   └── seed.php           # loads catalog + panchang.json + day_rules into MySQL (upsert + prune)
+│   ├── live_channels.php  # extra live streams (Live Ganga Aarti – Rishikesh)
+│   ├── locations.json     # city registry for location-aware panchang
+│   ├── panchang.json      # generated permanent dataset: 2026-01-01 → 2028-12-31
+│   └── live-cache/        # 5-min cache of resolved YouTube live ids (runtime)
 ├── tools/
 │   ├── generate-panchang.mjs  # regenerates data/panchang.json
 │   ├── search-youtube.mjs     # search YouTube for candidate videos (id/title/channel)
@@ -91,39 +99,36 @@ bhakti-sagar/
 ## Quick start (XAMPP on Windows)
 
 1. Copy the `bhakti-sagar` folder into `C:\xampp\htdocs\`.
-2. Open the **XAMPP Control Panel** and start **Apache** and **MySQL**.
-3. Seed the database (any one of these):
-   - CLI: `C:\xampp\php\php.exe C:\xampp\htdocs\bhakti-sagar\db\seed.php`
-   - Browser: `http://localhost/bhakti-sagar/db/seed.php` (localhost only)
-4. Open the site: **http://localhost/bhakti-sagar/**
+2. Open the **XAMPP Control Panel** and start **Apache** — MySQL is **not** needed.
+3. Open the site: **http://localhost/bhakti-sagar/**
 
 ### No XAMPP? Use PHP's built-in server
 
 ```bash
 cd bhakti-sagar
 php -S 127.0.0.1:8080        # then browse http://127.0.0.1:8080/
-php db/seed.php               # seed MySQL (needs MySQL/MariaDB running)
 ```
 
 ## Configuration
 
-Defaults match XAMPP (`root` / empty password / port `3306`). Override with environment variables:
+Works with zero configuration. Optional environment override:
 
 ```
-BHAKTI_DB_HOST   (default 127.0.0.1)
-BHAKTI_DB_PORT   (default 3306)
-BHAKTI_DB_NAME   (default bhakti_sagar)
-BHAKTI_DB_USER   (default root)
-BHAKTI_DB_PASS   (default empty)
+BHAKTI_SITE_URL   public origin for canonical URLs / Open Graph / sitemap
+                  (default: derived from the request — works on localhost)
 ```
+
+> There are no database settings any more: the site reads only the bundled files in `data/`.
+> (Older checkouts had `BHAKTI_DB_*` variables and a `db/seed.php` seeder — both are gone.)
 
 ## API
 
 | Endpoint | Description |
 |----------|-------------|
-| `api/?action=suggest` | Full payload: time slots, tracks, current slot (computed in IST), shloka of the day, `panchang` and `day_matches` |
+| `api/?action=suggest` | Full payload: time slots, tracks, current slot (computed in IST), shloka of the day, `panchang`, `day_matches` and the **cached** live-darshan list — answers in ~20–50 ms |
 | `api/?action=suggest&date=2026-11-08` | Same, but pins the panchang day (preview/testing) |
-| `api/?action=health`  | `{ ok, db, source }` – `source` is `mysql` or `fallback` |
+| `api/?action=live` | Phase 2 (fired by the page in the background): re-checks stale YouTube live ids **in parallel** and returns the fresh darshan list |
+| `api/?action=health` | `{ ok, db, source, php }` – `db` is always `false`, `source` is always `files` |
 
 Example:
 
@@ -152,7 +157,7 @@ Each track also has a `type`: `shloka`, `bhajan` or `aarti`, plus a rotating
 ## Panchang-based suggestions (आज विशेष)
 
 On top of the time windows, the API matches three kinds of **day rules**
-(`data/day_rules.php`, stored in the MySQL `day_rules` table, priority high → low):
+(`data/day_rules.php`, priority high → low):
 
 | Type | Matches on | Priority | Example |
 |------|-----------|----------|---------|
@@ -172,9 +177,9 @@ The UI shows:
 `data/panchang.json` (2026-01-01 → 2028-12-31, 1096 days) is generated once with the open-source
 **[@ishubhamx/panchangam-js](https://github.com/ishubhamx/Hindu-Panchangam-Legal)** engine (MIT,
 pure JavaScript, Drik Ganita calculations) and stores, per day: weekday, tithi (1–30) + paksha,
-nakshatra, sunrise/sunset (IST) and 200+ festival slugs with Hindi names. `db/seed.php` imports it
-into the `panchang_days` table; if MySQL is down the API reads the same JSON file, so the feature
-works in both modes.
+nakshatra, sunrise/sunset (IST) and 200+ festival slugs with Hindi names. The API reads this file
+directly on every request (it is small and parses in a few milliseconds), so panchang works with
+or without any database.
 
 Regenerate or extend the range (Node.js required):
 
@@ -182,7 +187,6 @@ Regenerate or extend the range (Node.js required):
 cd tools
 npm install
 node generate-panchang.mjs 2026-01-01 2029-12-31     # writes ../data/panchang.json
-cd .. && php db/seed.php                             # re-import into MySQL
 ```
 
 The location used for sunrise/sunset is New Delhi by default — change `LOCATION` in
@@ -215,13 +219,13 @@ The location used for sunrise/sunset is New Delhi by default — change `LOCATIO
 cd tools
 node oembed-check.mjs dQw4w9WgXcQ                       # exists? title/channel match?
 node verify-player.mjs dQw4w9WgXcQ                      # actually plays in the embed player?
-cd .. && php db/seed.php                                # sync into MySQL
 ```
 
 `verify-player.mjs` opens the local `player-check.html` harness in headless Edge and waits for the
 YouTube IFrame API to report the PLAYING state — a video only belongs in the catalogue if it plays.
 
-You can also insert rows directly into the `bhakti_sagar.tracks` table.
+That's it — `data/catalog.php` **is** the catalogue; the API reads it directly on every request,
+so there is no import/seed step and changes take effect on the next page load.
 
 ## Adding / editing day rules
 
@@ -239,7 +243,8 @@ Open `data/day_rules.php` and append an entry to `$rules`:
 ```
 
 Tithi groups (`ekadashi`, `pradosh`, `purnima`, …) are defined in the same file under
-`tithi_groups`. Re-run `php db/seed.php` to sync the rules into MySQL.
+`tithi_groups`. The API reads `data/day_rules.php` directly, so the rules apply on the next
+page load — no import step.
 
 ## Adding a Jyotirlinga live darshan
 
@@ -255,8 +260,8 @@ node tools/live-check.mjs WY5LoCD2vPg          # LIVE / SCHEDULED / NOT_LIVE rig
 node tools/verify-player.mjs WY5LoCD2vPg       # reaches PLAYING from the app origin
 ```
 
-Then fill `youtube_id`, `channel` and `verified_on`. The API reads the file directly, so no
-`php db/seed.php` is needed.
+Then fill `channel` and `verified_on`. The API reads the file directly, so there is nothing to
+import.
 
 ## Testing (Playwright)
 
@@ -293,6 +298,98 @@ php tools/generate-report.php        # → docs/bhakti-sagar-domain-verification
 with a tick-box per row: daily shlokas, all tracks by type (श्लोक/भजन/आरती), day-wise rules
 (वार / तिथि-व्रत / त्योहार with real 2026–27 dates) and the time-slot groups.
 
+## Deploying to a cPanel / shared host
+
+The site is **100% file-based — no MySQL, no Composer on the server**. Everything you need to
+upload fits in one zip.
+
+1. **Requirements**: PHP 8.0+ (any 8.x works), Apache with `mod_rewrite`, and a writable `data/`
+   directory. No database, no Node.js on the server.
+2. **Build the upload zip** (on your dev machine):
+
+   ```powershell
+   # from the project root — stages the deployable files, then zips them
+   # with forward-slash paths (Compress-Archive flattens the tree on some
+   # PowerShell versions; CreateFromDirectory writes backslashes — both
+   # break extraction on a Linux/cPanel host, so entries are added manually).
+   $exclude = @('.git','tests','tools','node_modules','docs')
+   $stage  = "$env:TEMP\bhakti-sagar-stage"
+   if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+   New-Item -ItemType Directory $stage | Out-Null
+   Get-ChildItem -Recurse -File | ForEach-Object {
+     $rel = $_.FullName.Replace("$PWD\","")
+     if (($exclude | Where-Object { $rel -like "$_*" }).Count) { return }
+     if ($rel -like 'data\live-cache\*' -or $rel -eq 'data\visits.txt') { return }
+     $dest = Join-Path $stage $rel
+     New-Item -ItemType Directory (Split-Path $dest -Parent) -Force | Out-Null
+     Copy-Item $_.FullName $dest
+   }
+   Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+   $out = "$PWD\..\bhakti-sagar-deploy.zip"
+   if (Test-Path $out) { Remove-Item $out -Force }
+   $fs  = [IO.File]::Open($out, [IO.FileMode]::Create)
+   $zip = New-Object IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Create)
+   $root = (Resolve-Path $stage).Path
+   Get-ChildItem $stage -Recurse -File | ForEach-Object {
+     $rel = $_.FullName.Substring($root.Length + 1).Replace('\','/')
+     [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel) | Out-Null
+   }
+   $zip.Dispose(); $fs.Dispose()
+   Remove-Item $stage -Recurse -Force
+   ```
+
+   The zip must contain `index.php`, `.htaccess`, `LICENSE`, `README.md`, and the `api/`,
+   `assets/`, `data/`, `i18n/`, `lib/` folders — each entry keeping its folder path with
+   forward slashes. (`data/visits.txt` and `data/live-cache/` are deliberately excluded so
+   the server starts with a fresh counter and an empty live cache.)
+3. **Upload**: cPanel → **File Manager** → `public_html` (or a subfolder) → **Upload** the zip →
+   **Extract** it there. Make sure `.htaccess` was included (cPanel hides dotfiles — enable
+   *Settings → Show Hidden Files* if you need to check).
+4. **Permissions**: the web server must be able to write `data/` (for the live-darshan cache and
+   the visit counter):
+
+   ```
+   chmod 755 data/          # or 775 if the host requires group-write
+   touch data/visits.txt && chmod 664 data/visits.txt   # optional seed
+   ```
+
+   If `data/` isn't writable the site still works — it just can't cache live streams or count
+   visits (the footer then falls back to a per-browser count).
+5. **Pin the origin** (recommended): in `config.php` or via an environment variable set in
+   cPanel → *MultiPHP Manager* / `.htaccess` `SetEnv`:
+
+   ```
+   BHAKTI_SITE_URL=https://yourdomain.com
+   ```
+
+   This pins canonical/Open Graph/sitemap URLs to your real domain instead of trusting the
+   `Host` header (an OWASP A03/A05 hardening step already built in).
+6. **`.htaccess` / AllowOverride**: the shipped `.htaccess` needs `AllowOverride FileInfo` (most
+   cPanel hosts enable this by default). If URLs 404 or files return 403 unexpectedly, ask your
+   host to confirm `AllowOverride All` for `public_html`. `mod_rewrite`, `mod_headers`,
+   `mod_expires` and `mod_deflate` should be enabled (standard on cPanel); the file degrades
+   gracefully if any is missing.
+7. **HTTPS**: after upload, run **cPanel → SSL/TLS Status → Run AutoSSL**, then verify the site
+   loads on `https://` — the HSTS header and secure cookies only take effect over HTTPS.
+8. **Smoke test**: visit `/`, `/en`, `/api/?action=suggest` (should return JSON in <100 ms),
+   `/robots.txt`, `/sitemap.xml`. Then check the footer shows *"Total visits: 1 · © …"*.
+
+## License & credits
+
+- **Code**: © 2026 Bhakti Sagar project authors. **All rights reserved** — see [`LICENSE`](LICENSE).
+  No reuse, modification or redistribution without written permission.
+- **Panchang engine**: [`@ishubhamx/panchangam-js`](https://github.com/ishubhamx/Hindu-Panchangam-Legal)
+  (MIT) generates `data/panchang.json` at build time; its license is recorded in
+  `data/panchang.json → meta.engine_license`.
+- **Fonts**: Mukta, Noto Sans Gujarati and Tiro Devanagari Hindi via Google Fonts —
+  SIL Open Font License 1.1 (not bundled; loaded from fonts.googleapis.com).
+- **Audio/video content**: all songs, bhajans, aartis and live darshan streams belong to their
+  respective YouTube channels (T-Series Bhakti Sagar, Shemaroo Bhakti, Rajshri Soul, temple
+  channels, Parmarth Niketan, …). This site only embeds them through the official YouTube
+  player under the [YouTube ToS](https://www.youtube.com/t/terms).
+- **Trademark note**: temple and channel names are used descriptively to identify the streams;
+  no affiliation or endorsement is implied.
+
 ## Notes
 
 - The play queue **auto-advances**: when a video ends, the next track starts automatically; if a
@@ -300,12 +397,22 @@ with a tick-box per row: daily shlokas, all tracks by type (श्लोक/भ�
 - Videos are embedded from their official channels (T-Series Bhakti Sagar, Shemaroo Bhakti,
   Rajshri Soul, etc.). All content rights belong to their respective owners; this app only
   embeds them via the official YouTube player.
-- No user accounts, no tracking, no cookies.
-- Works offline-ish: if the API or MySQL is unreachable, the UI shows a retry button and the
-  bundled catalogue keeps the site functional.
-- **Jyotirlinga live resolution** (`lib/live.php`): each temple entry in `data/jyotirlingas.php`
-  now has a `channel_id` (official YouTube channel). The API fetches the `/live` endpoint and
-  follows the 302 redirect to the currently-live video ID. Results are cached for 5 minutes.
+- No user accounts, no analytics, no cookies — only an aggregate page-view counter
+  (one number in `data/visits.txt`, shown as "Total visits" in the footer; no personal
+  data is stored).
+- Works offline-ish: the whole API is file-based, so it keeps answering even when the network is
+  down; if `action=live` cannot reach YouTube the previously cached darshan cards simply stay
+  on screen (and a retry button appears only if the API itself is unreachable).
+- **Jyotirlinga live resolution** (`lib/live.php`) is **two-phase**:
+  - *phase 1* — `action=suggest` only reads `data/live-cache/<channelId>.json` (~0 ms). Stale
+    values are still served (stale-while-revalidate); ids older than 24 h are never served;
+  - *phase 2* — the browser fires `action=live` right after the page has painted. The server
+    re-checks only the stale/missing channels, **all in parallel** with `curl_multi` (gzip,
+    ~1 s for the whole batch instead of ~18 s serially), writes the cache and returns the list;
+    `app.js` re-renders the section only if the live set actually changed, so the autoplaying
+    previews are never restarted needlessly.
+  A channel whose `/live` page has no `watch?v=` canonical link and no `"isLive":true` marker is
+  cached as "not live" for 5 minutes; a timed-out check never overwrites a good cached value.
   To re-verify a stream manually: `node tools/live-check.mjs <id>`; to embed-verify:
   `node tools/verify-player.mjs <id>`.
 - **Elderly-friendly UX**: top-bar text-size button (100% → 112% → 125%), all tap targets ≥48 px,

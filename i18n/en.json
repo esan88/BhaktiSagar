@@ -38,11 +38,13 @@
   "special.sub": "based on the panchang (week-day · tithi · festival)",
   "special.nowTag": "Panchang suggestion",
 
-  "jyo.aria": "Jyotirlinga live darshan",
-  "jyo.title": "Jyotirlinga Live Darshan",
-  "jyo.sub": "Direct streams from the temples on YouTube",
+  "jyo.aria": "Live darshan",
+  "jyo.title": "Live Darshan",
+  "jyo.sub": "Temples & Ganga Aarti streaming live on YouTube",
   "jyo.live": "LIVE",
   "jyo.play": "Watch live darshan of {name}",
+  "jyo.mute": "Mute {name}",
+  "jyo.unmute": "Unmute {name}",
 
 
   "toolbar.aria": "Filters",
@@ -120,17 +122,8 @@
   "noscript": "Enable JavaScript to use this site. The player and the suggestions need it.",
   "footer.about": "Devotional shloka, bhajan and aarti suggestions based on the panchang (week-day, tithi, nakshatra, festivals) and the time of day.",
   "footer.legal": "No login, no fees. Songs play from well-known devotional channels on YouTube (T-Series Bhakti Sagar, Shemaroo Bhakti, Rajshri Soul, etc.).",
-
-  "footer.source": "Data source",
-  "footer.mysql": "MySQL",
-  "footer.catalog": "bundled catalogue (fallback)",
-  "footer.dataset": "bundled dataset",
-  "footer.tracks": "songs",
-  "footer.panchang": "panchang",
-  "footer.location": "place",
-  "footer.updated": "updated",
   "footer.links": "Site links",
-  "footer.visits": "Visits: {count}",
+  "footer.visits": "Total visits: {count}",
   "footer.copyright": "© {year} Bhakti Sagar. All rights reserved.",
 
   "api.unavailable": "API unavailable – please check XAMPP/MySQL.",
