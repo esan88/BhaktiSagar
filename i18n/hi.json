@@ -130,6 +130,10 @@
   "page.contact": "संपर्क करें",
   "page.privacy": "गोपनीयता",
   "page.terms": "शर्तें",
+  "page.cookie-policy": "कुकी नीति",
+  "page.copyright": "कॉपीराइट / DMCA",
+  "page.shloka-guide": "श्लोक गाइड",
+  "page.shiva-linga-guide": "शिवलिंग गाइड",
 
   "api.unavailable": "API अनुपलब्ध – कृपया XAMPP/MySQL जाँचें।",
   "load.error": "डेटा लोड नहीं हो सका ({err})।",

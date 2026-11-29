@@ -130,6 +130,10 @@
   "page.contact": "Contact",
   "page.privacy": "Privacy",
   "page.terms": "Terms",
+  "page.cookie-policy": "Cookie Policy",
+  "page.copyright": "Copyright / DMCA",
+  "page.shloka-guide": "Shloka Guide",
+  "page.shiva-linga-guide": "Shiva Linga Guide",
 
   "api.unavailable": "API unavailable – please check XAMPP/MySQL.",
   "load.error": "The data could not be loaded ({err}).",

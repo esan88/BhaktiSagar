@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 function bs_page_ids(): array
 {
-    return ['about', 'contact', 'privacy', 'terms'];
+    return ['about', 'contact', 'privacy', 'terms', 'cookie-policy', 'copyright', 'shloka-guide', 'shiva-linga-guide'];
 }
 
 function bs_is_page_id(string $id): bool
