@@ -18,7 +18,7 @@ declare(strict_types=1);
  * Unknown paths render the shell with a 404 status.
  */
 
-const BS_LANGS = ['hi', 'en', 'sa', 'gu'];
+const BS_LANGS = ['hi', 'en', 'sa', 'gu', 'bn', 'mr', 'te', 'ta', 'kn', 'ml'];
 const BS_DEFAULT_LANG = 'hi';
 
 require __DIR__ . '/pages.php';
@@ -31,6 +31,12 @@ function bs_lang_label(string $code): string
         'en' => 'English',
         'sa' => 'संस्कृत',
         'gu' => 'ગુજરાતી',
+        'bn' => 'বাংলা',
+        'mr' => 'मराठी',
+        'te' => 'తెలుగు',
+        'ta' => 'தமிழ்',
+        'kn' => 'ಕನ್ನಡ',
+        'ml' => 'മലയാളം',
     ];
     return $labels[$code] ?? mb_strtoupper($code);
 }
@@ -65,12 +71,18 @@ function bs_canonical_redirect(string $path): ?string
         return $lower;
     }
     $segs = trim($path, '/') === '' ? [] : explode('/', trim($path, '/'));
-    // 5. full-word language aliases: /hindi /english /sanskrit /gujarati
+    // 5. full-word language aliases: /hindi /english /sanskrit /gujarati /bengali /marathi /telugu /tamil /kannada /malayalam
     static $langWords = [
         'hindi' => 'hi',
         'english' => 'en',
         'sanskrit' => 'sa',
         'gujarati' => 'gu',
+        'bengali' => 'bn',
+        'marathi' => 'mr',
+        'telugu' => 'te',
+        'tamil' => 'ta',
+        'kannada' => 'kn',
+        'malayalam' => 'ml',
     ];
     if ($segs !== [] && isset($langWords[$segs[0]])) {
         $code = $langWords[(string) array_shift($segs)];
