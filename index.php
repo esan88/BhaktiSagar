@@ -171,7 +171,16 @@ try {
        href="<?= e(bs_href($alt)) ?>"
        lang="<?= e($code) ?>"
        hreflang="<?= e($code) ?>"
-       <?= $isCurrent ? 'aria-current="page"' : '' ?>><?= e(bs_lang_label($code)) ?></a>
+       <?= $isCurrent ? 'aria-current="page"' : '' ?>>
+      <span class="lang-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 11a5.5 5.5 0 0 1-11 0"/>
+          <path d="M21 11a5.5 5.5 0 0 0-11 0"/>
+          <path d="M11 11v7"/>
+        </svg>
+      </span>
+      <span class="lang-label"><?= e(bs_lang_label($code)) ?></span>
+    </a>
     <?php endforeach; ?>
   </nav>
 
@@ -179,9 +188,16 @@ try {
           aria-label="<?= e($t('textsize.aria')) ?>" title="<?= e($t('textsize.aria')) ?>">
     <span class="ts-glyph" aria-hidden="true">A</span>
     <span class="ts-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="sr-only"><?= e($t('textsize.aria')) ?></span>
   </button>
 
   <div class="clockbox" aria-label="<?= e($t('clock.aria')) ?>">
+    <span class="clock-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+    </span>
     <span class="clock-main" id="clockIst">--:--:--</span>
     <span class="clock-meta"><span id="istLabel"><?= e($t('clock.ist')) ?></span><span class="dot">•</span><span id="clockLocal">--:--</span> <span id="localLabel"><?= e($t('clock.local')) ?></span></span>
   </div>
@@ -255,11 +271,53 @@ try {
 </section>
 
 <nav class="quick-nav" id="quickNav" aria-label="<?= e($t('nav.aria')) ?>">
-  <a class="quick-link" href="#jyoSection" data-nav="jyoSection" hidden><?= e($t('nav.live')) ?></a>
-  <a class="quick-link" href="#specialSection" data-nav="specialSection" hidden><?= e($t('nav.special')) ?></a>
-  <a class="quick-link" href="#panchangStrip" data-nav="panchangStrip" hidden><?= e($t('nav.panchang')) ?></a>
-  <a class="quick-link" href="#trackGrid"><?= e($t('nav.catalog')) ?></a>
-  <a class="quick-link" href="#playerCol"><?= e($t('nav.player')) ?></a>
+  <a class="quick-link" href="#jyoSection" data-nav="jyoSection" hidden>
+    <span class="quick-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+    </span>
+    <span class="quick-label"><?= e($t('nav.live')) ?></span>
+  </a>
+  <a class="quick-link" href="#specialSection" data-nav="specialSection" hidden>
+    <span class="quick-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 1.82 9.27l6.55-.63L12 2z"/>
+      </svg>
+    </span>
+    <span class="quick-label"><?= e($t('nav.special')) ?></span>
+  </a>
+  <a class="quick-link" href="#panchangStrip" data-nav="panchangStrip" hidden>
+    <span class="quick-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+    </span>
+    <span class="quick-label"><?= e($t('nav.panchang')) ?></span>
+  </a>
+  <a class="quick-link" href="#trackGrid">
+    <span class="quick-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+    </span>
+    <span class="quick-label"><?= e($t('nav.catalog')) ?></span>
+  </a>
+  <a class="quick-link" href="#playerCol">
+    <span class="quick-icon" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <polygon points="5 3 19 12 5 21 5 3"/>
+      </svg>
+    </span>
+    <span class="quick-label"><?= e($t('nav.player')) ?></span>
+  </a>
 </nav>
 
 <main class="layout">

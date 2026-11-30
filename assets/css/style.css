@@ -3,6 +3,33 @@
    Mobile-first, responsive devotional web app
    ========================================================= */
 
+/* Screen-reader-only text (visually hidden but accessible) */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Inline icons in top bar / quick nav */
+.lang-link, .quick-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lang-icon, .quick-icon, .clock-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  line-height: 1;
+}
+.lang-icon svg, .quick-icon svg, .clock-icon svg { display: block; }
+.clock-icon { margin-right: 6px; vertical-align: middle; }
+
 :root {
   --bg: #fff7ec;
   --bg-2: #fdeede;
@@ -105,12 +132,15 @@ a { color: var(--maroon); }
 
 .lang-switch {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   padding: 3px;
   border: 1px solid rgba(255, 255, 255, .26);
   border-radius: 999px;
   background: rgba(255, 255, 255, .10);
+  max-width: 100%;
 }
 .lang-link {
   display: inline-flex;
@@ -165,14 +195,15 @@ a { color: var(--maroon); }
 /* ---------------- Not found (404) ---------------- */
 
 .notfound {
-  width: calc(100% - 32px);
-  max-width: var(--maxw);
+  width: 100%;
+  max-width: calc(var(--maxw) + 32px);
   margin: 16px auto 0;
   padding: 30px 22px;
   text-align: center;
   background: #fff2f2;
   border: 1px solid #f0cdcd;
   border-radius: var(--radius);
+  box-sizing: border-box;
 }
 .notfound-code {
   display: block;
@@ -408,6 +439,12 @@ a { color: var(--maroon); }
 }
 #searchInput:focus { border-color: var(--saffron); background: #fff; box-shadow: 0 0 0 3px rgba(232,135,30,.18); }
 .result-count { font-size: .84rem; color: var(--ink-soft); white-space: nowrap; }
+
+@media (max-width: 480px) {
+  .search-row { gap: 6px; }
+  .search-icon { width: 20px; height: 20px; flex: 0 0 20px; }
+  #searchInput { padding: 12px 16px; font-size: 1rem; min-height: 48px; }
+}
 
 /* ---------------- Track grid ---------------- */
 
@@ -930,13 +967,20 @@ a { color: var(--maroon); }
   border-radius: 999px;
   min-height: 44px;
   padding: 8px 28px 8px 14px;
-  max-width: 62vw;
+  max-width: min(62vw, calc(100% - 32px));
   cursor: pointer;
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z' fill='%237b1e2b'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 6px center;
   background-size: 16px;
+}
+
+@media (max-width: 480px) {
+  .city-picker select {
+    max-width: 100%;
+    min-width: 0;
+  }
 }
 .city-picker select:focus-visible {
   outline: 2px solid var(--gold);
